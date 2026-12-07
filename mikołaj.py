@@ -13,7 +13,7 @@ st.sidebar.header("Ustawienia Mikołaja")
 # 1. Zmiana tekstu nad Mikołajem
 tytul_tekst = st.sidebar.text_input("Tekst nad Mikołajem", "Święty Mikołaj z workiem prezentów")
 
-# 2. Kolor stroju (nowa opcja)
+# 2. Kolor stroju
 kolor_stroju = st.sidebar.color_picker("Kolor stroju", "#FF0000")  # Domyślnie czerwony
 
 # 3. Rozmiar worka (mnożnik wielkości)
@@ -22,10 +22,16 @@ worek_skala = st.sidebar.slider("Rozmiar worka", min_value=0.5, max_value=2.0, v
 # 4. Rozmiar brzucha
 brzuch_radius = st.sidebar.slider("Rozmiar brzucha (promień)", min_value=1.0, max_value=2.2, value=1.6, step=0.1)
 
-# 5. Rozmiar brody
+# 5. Wybór stylu brody (Nowa opcja!)
+styl_brody = st.sidebar.selectbox(
+    "Styl brody",
+    ["Standardowa", "Spiczasta", "Pełna (gęsta)", "Minimalistyczna"]
+)
+
+# 6. Rozmiar elementów brody
 broda_radius = st.sidebar.slider("Rozmiar elementów brody", min_value=0.3, max_value=0.9, value=0.6, step=0.05)
 
-# 6. Kolor tła
+# 7. Kolor tła
 tlo_kolor = st.sidebar.color_picker("Kolor tła", "#ADD8E6")  # Domyślnie Jasnoniebieski
 
 # --- GENEROWANIE RYSUNKU MATPLOTLIB ---
@@ -88,11 +94,35 @@ ax.add_patch(rekawiczka_prawa)
 twarz = patches.Circle((0, 0), radius=1.5, color='#ffdbac', zorder=2)
 ax.add_patch(twarz)
 
-beard_positions = [
-    (-1.2, -0.6), (-0.8, -1.1), (-0.3, -1.4), (0.3, -1.4), (0.8, -1.1), (1.2, -0.6),
-    (-0.9, -0.3), (-0.5, -0.8), (0, -1.1), (0.5, -0.8), (0.9, -0.3),
-    (-0.5, -0.3), (0, -0.6), (0.5, -0.3)
-]
+# Definiowanie układu punktów dla różnych stylów brody
+if styl_brody == "Standardowa":
+    beard_positions = [
+        (-1.2, -0.6), (-0.8, -1.1), (-0.3, -1.4), (0.3, -1.4), (0.8, -1.1), (1.2, -0.6),
+        (-0.9, -0.3), (-0.5, -0.8), (0, -1.1), (0.5, -0.8), (0.9, -0.3),
+        (-0.5, -0.3), (0, -0.6), (0.5, -0.3)
+    ]
+elif styl_brody == "Spiczasta":
+    # Broda zwężająca się ku dołowi
+    beard_positions = [
+        (-1.2, -0.5), (-0.9, -0.9), (-0.5, -1.3), (0, -1.8), (0.5, -1.3), (0.9, -0.9), (1.2, -0.5),
+        (-0.7, -0.5), (-0.3, -1.0), (0, -1.4), (0.3, -1.0), (0.7, -0.5),
+        (-0.3, -0.4), (0, -0.8), (0.3, -0.4)
+    ]
+elif styl_brody == "Pełna (gęsta)":
+    # Bardzo szeroka, obszerna broda
+    beard_positions = [
+        (-1.4, -0.4), (-1.2, -0.9), (-0.8, -1.3), (-0.3, -1.5), (0.3, -1.5), (0.8, -1.3), (1.2, -0.9), (1.4, -0.4),
+        (-1.0, -0.5), (-0.6, -1.0), (-0.1, -1.2), (0.1, -1.2), (0.6, -1.0), (1.0, -0.5),
+        (-0.7, -0.2), (-0.3, -0.6), (0, -0.8), (0.3, -0.6), (0.7, -0.2),
+        (-1.3, -0.1), (1.3, -0.1)
+    ]
+else:  # Minimalistyczna
+    # Tylko kilka małych punktów na dole twarzy
+    beard_positions = [
+        (-0.5, -0.8), (0, -1.0), (0.5, -0.8),
+        (-0.3, -0.5), (0, -0.6), (0.3, -0.5)
+    ]
+
 for pos in beard_positions:
     broda_part = patches.Circle(pos, radius=broda_radius, color='white', zorder=3)
     ax.add_patch(broda_part)
